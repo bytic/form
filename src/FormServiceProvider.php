@@ -18,9 +18,9 @@ use Symfony\Component\Form\ResolvedFormTypeFactory;
  */
 class FormServiceProvider extends AbstractServiceProvider implements BootableServiceProviderInterface
 {
-    const FORM_REGISTRY = 'form.registry';
-    const FORM_EXTENSIONS = 'form.extensions';
-    const FORM_FACTORY = 'form.factory';
+    public const FORM_REGISTRY = 'form.registry';
+    public const FORM_EXTENSIONS = 'form.extensions';
+    public const FORM_FACTORY = 'form.factory';
 
     /**
      * @inheritdoc
@@ -46,7 +46,7 @@ class FormServiceProvider extends AbstractServiceProvider implements BootableSer
 
     public function boot()
     {
-//        $this->mergeDefaultFilesystem();
+        //        $this->mergeDefaultFilesystem();
     }
 
     /**
@@ -59,8 +59,11 @@ class FormServiceProvider extends AbstractServiceProvider implements BootableSer
         $this->getContainer()->share(
             static::FORM_REGISTRY,
             function () {
+                // The container wraps arrays in a collection, Symfony expects an array
+                $extensions = $this->getContainer()->get(static::FORM_EXTENSIONS);
+
                 return new FormRegistry(
-                    $this->getContainer()->get(static::FORM_EXTENSIONS),
+                    is_array($extensions) ? $extensions : iterator_to_array($extensions),
                     new ResolvedFormTypeFactory()
                 );
             }
