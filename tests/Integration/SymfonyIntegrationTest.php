@@ -66,7 +66,7 @@ class SymfonyIntegrationTest extends AbstractTest
         $form->add('email', 'Email', 'input');
 
         $this->assertTrue($form->has('username'));
-        
+
         $form->remove('username');
 
         $this->assertFalse($form->has('username'));
@@ -122,7 +122,7 @@ class SymfonyIntegrationTest extends AbstractTest
     public function testIsRootAndGetRoot()
     {
         $form = new Form();
-        
+
         $this->assertTrue($form->isRoot());
         $this->assertSame($form, $form->getRoot());
         $this->assertNull($form->getParent());
@@ -190,15 +190,143 @@ class SymfonyIntegrationTest extends AbstractTest
     public function testBackwardCompatibilityWithExistingAPI()
     {
         $form = new Form();
-        
+
         // Old API should still work
         $form->add('username', 'Username', 'input', true, ['value' => 'test']);
 
         $this->assertTrue($form->hasElement('username'));
         $this->assertNotNull($form->getElement('username'));
-        
+
         // New Symfony-compatible API should also work
         $this->assertTrue($form->has('username'));
         $this->assertNotNull($form->get('username'));
+    }
+
+    public function testRemoveFirstElementKeepsTheOthersUsable()
+    {
+        $form = new Form();
+        $form->add('username', 'input', []);
+        $form->add('email', 'input', []);
+
+        $form->remove('username');
+
+        $this->assertSame(['email'], array_keys($form->all()));
+    }
+
+    public function testSymfonyStyleAddUsesLabelAndRequiredOptions()
+    {
+        $form = new Form();
+        $form->add('pass', 'password', ['label' => 'Secret', 'required' => true]);
+        $form->add('phone', null, []);
+
+        $this->assertInstanceOf(\Nip_Form_Element_Password::class, $form->get('pass'));
+        $this->assertSame('Secret', $form->get('pass')->getLabel());
+        $this->assertTrue($form->get('pass')->isRequired());
+        $this->assertInstanceOf(\Nip_Form_Element_Input::class, $form->get('phone'));
+        $this->assertSame('Phone', $form->get('phone')->getLabel());
+        $this->assertFalse($form->get('phone')->isRequired());
+    }
+
+    public function testSubmitValidatesTheElements()
+    {
+        $form = new class () extends Form {
+            protected $_messageTemplates = ['no-username' => 'Username is missing'];
+        };
+        $form->add('username', 'input', ['required' => true]);
+
+        $form->submit([]);
+        $this->assertTrue($form->isSubmitted());
+        $this->assertFalse($form->isValid());
+        $this->assertSame(['Username is missing'], $form->getErrors());
+
+        $form->get('username')->setErrors([]);
+        $form->submit(['username' => 'john']);
+        $this->assertTrue($form->isValid());
+    }
+
+    public function testSubmitCleansTheData()
+    {
+        $form = new Form();
+        $form->add('username', 'input', []);
+
+        $form->submit(['username' => 'john<script>alert(1)</script>']);
+
+        $this->assertStringNotContainsString('<script>', $form->get('username')->getValue());
+    }
+
+    public function testSubmitChecksAndUnchecksCheckboxes()
+    {
+        $form = new Form();
+        $form->add('terms', 'checkbox', []);
+
+        $form->submit(['terms' => '1']);
+        $this->assertTrue($form->get('terms')->isChecked());
+
+        $form->submit([], false);
+        $this->assertTrue($form->get('terms')->isChecked());
+
+        $form->submit([]);
+        $this->assertFalse($form->get('terms')->isChecked());
+    }
+
+    public function testNestedNames()
+    {
+        $form = new Form();
+        $form->add('address[city]', 'input', []);
+        $form->add('address[street]', 'input', []);
+
+        $form->setData(['address' => ['city' => 'Cluj']]);
+        $this->assertSame('Cluj', $form->get('address[city]')->getValue());
+
+        $form->submit(['address' => ['city' => 'Iasi', 'street' => 'Main']]);
+        $this->assertSame(['address' => ['city' => 'Iasi', 'street' => 'Main']], $form->getData());
+
+        $form->submit([]);
+        $this->assertNull($form->get('address[city]')->getValue() ?: null);
+    }
+
+    public function testSetDataFromObject()
+    {
+        $object = new class () {
+            public $email = 'john@example.com';
+            private $secret = 'hidden';
+
+            public function getUsername()
+            {
+                return 'john';
+            }
+        };
+
+        $form = new Form();
+        $form->add('username', 'input', []);
+        $form->add('email', 'input', []);
+        $form->add('secret', 'input', []);
+        $form->setData($object);
+
+        $this->assertSame('john', $form->get('username')->getValue());
+        $this->assertSame('john@example.com', $form->get('email')->getValue());
+        $this->assertNull($form->get('secret')->getValue());
+    }
+
+    public function testElementsAreStillSymfonyFormTypes()
+    {
+        $this->assertInstanceOf(\Symfony\Component\Form\AbstractType::class, new \Nip_Form_Element_Input());
+    }
+
+    public function testFormsCanHaveTheirOwnPropertiesWithTheSameNames()
+    {
+        $form = new class () extends Form {
+            private bool $submitted = true;
+            private $formType = 'own';
+
+            public function ownValues()
+            {
+                return [$this->submitted, $this->formType];
+            }
+        };
+
+        $this->assertFalse($form->isSubmitted());
+        $this->assertNull($form->getType());
+        $this->assertSame([true, 'own'], $form->ownValues());
     }
 }

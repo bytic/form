@@ -4,16 +4,15 @@ namespace Nip\Form\Traits;
 
 /**
  * Trait SymfonyFormConfigTrait
- * 
+ *
  * Provides Symfony FormConfigInterface-compatible methods
- * 
+ *
  * @package Nip\Form\Traits
  */
 trait SymfonyFormConfigTrait
 {
-    protected $formConfig = [];
-    protected $formType = null;
-    protected $formDataClass = null;
+    private $formType = null;
+    private $formDataClass = null;
 
     /**
      * Returns the form's configuration.

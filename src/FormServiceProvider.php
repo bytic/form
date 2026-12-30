@@ -8,13 +8,11 @@ use Symfony\Component\Form\FormRegistry;
 use Symfony\Component\Form\ResolvedFormTypeFactory;
 
 /**
- * Class FormServiceProvider
- * @package Nip\Form
+ * Class FilesystemServiceProvider
+ * @package Nip\Filesystem
  *
- * Provides Symfony Form component integration for the Nip Form library.
- * Registers Symfony FormFactory, FormRegistry, and form extensions.
+ * @inspiration https://github.com/laravel/framework/blob/5.4/src/Illuminate/Filesystem/FilesystemServiceProvider.php
  *
- * @inspiration https://github.com/symfony/framework-bundle/blob/master/DependencyInjection/FrameworkExtension.php
  */
 class FormServiceProvider extends AbstractServiceProvider implements BootableServiceProviderInterface
 {
@@ -71,7 +69,7 @@ class FormServiceProvider extends AbstractServiceProvider implements BootableSer
     }
 
     /**
-     * Register the form extensions.
+     * Register the native filesystem implementation.
      *
      * @return void
      */
@@ -81,20 +79,18 @@ class FormServiceProvider extends AbstractServiceProvider implements BootableSer
             static::FORM_EXTENSIONS,
             function () {
                 return [
-                    new Extension\Legacy\LegacyExtension(),
+
                 ];
             }
         );
     }
 
     /**
-     * Register the Symfony Form Factory.
-     *
-     * The FormFactory is responsible for creating form instances
-     * from form types and configurations.
+     * Register the native filesystem implementation.
      *
      * @return void
      */
+    protected function registerFormFactory()
     {
         $this->getContainer()->share(
             static::FORM_FACTORY,

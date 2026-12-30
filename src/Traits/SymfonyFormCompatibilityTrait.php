@@ -6,18 +6,16 @@ use Nip\Form\Elements\AbstractElement;
 
 /**
  * Trait SymfonyFormCompatibilityTrait
- * 
+ *
  * Provides Symfony FormInterface-compatible methods for backward compatibility
  * while maintaining the existing API.
- * 
+ *
  * @package Nip\Form\Traits
  */
 trait SymfonyFormCompatibilityTrait
 {
-    protected $submitted = false;
-    protected $synchronized = true;
-    protected $formData = null;
-    protected $formParent = null;
+    private $submitted = false;
+    private $formParent = null;
 
     /**
      * Returns all children in the form.
@@ -110,33 +108,43 @@ trait SymfonyFormCompatibilityTrait
     }
 
     /**
-     * Sets the data of the field.
+     * Fills the elements with the values of an array or of an object.
+     * Elements without a value in the data are left as they are.
      *
-     * @param mixed $modelData
+     * @param array|object|null $modelData
      *
      * @return $this
      */
     public function setData($modelData)
     {
-        $this->formData = $modelData;
+        $this->initializeIfNotInitialized();
 
-        // Populate form elements with data if it's an array or object
-        if (is_array($modelData) || is_object($modelData)) {
-            foreach ($this->getElements() as $name => $element) {
-                if (is_array($modelData) && isset($modelData[$name])) {
-                    $element->setValue($modelData[$name]);
-                } elseif (is_object($modelData)) {
-                    $getter = 'get' . ucfirst($name);
-                    if (method_exists($modelData, $getter)) {
-                        $element->setValue($modelData->$getter());
-                    } elseif (property_exists($modelData, $name)) {
-                        $element->setValue($modelData->$name);
-                    }
-                }
+        foreach ($this->getElements() as $name => $element) {
+            $value = is_object($modelData)
+                ? $this->getValueFromObject($modelData, $name)
+                : $this->getValueByElementName((array) $modelData, $name);
+
+            if ($value !== null) {
+                $element->getData($value, 'model');
             }
         }
 
         return $this;
+    }
+
+    /**
+     * @param object $object
+     * @param string $name
+     * @return mixed|null
+     */
+    private function getValueFromObject($object, $name)
+    {
+        $getter = 'get' . ucfirst($name);
+        if (method_exists($object, $getter) && is_callable([$object, $getter])) {
+            return $object->$getter();
+        }
+
+        return isset($object->$name) ? $object->$name : null;
     }
 
     /**
@@ -164,33 +172,40 @@ trait SymfonyFormCompatibilityTrait
     }
 
     /**
-     * Submits data to the form, transforms and validates it.
+     * Submits data to the form and validates it.
      *
-     * @param mixed $submittedData The submitted data
-     * @param bool $clearMissing Whether to set fields to NULL when they are missing in the submitted data
+     * Reads and validates the elements in the same way as validate(), but takes the data
+     * as a parameter instead of from $_POST or $_GET. It does not call process().
+     *
+     * @param array|null $submittedData The submitted data
+     * @param bool $clearMissing Whether to empty the elements that are missing in the submitted data
      *
      * @return $this
      */
     public function submit($submittedData, $clearMissing = true)
     {
-        $this->submitted = true;
+        $this->initializeIfNotInitialized();
+        $submittedData = (array) $submittedData;
 
-        if (is_array($submittedData)) {
+        if ($clearMissing) {
+            $this->getDataFromRequest($submittedData);
+        } else {
             foreach ($this->getElements() as $name => $element) {
-                if (isset($submittedData[$name])) {
-                    $element->setValue($submittedData[$name]);
-                } elseif ($clearMissing) {
-                    $element->setValue(null);
+                if (array_key_exists(explode('[', $name)[0], $submittedData)) {
+                    $this->getElementDataFromRequest($element, $name, $submittedData);
                 }
             }
-            $this->formData = $submittedData;
         }
+
+        $this->submitted = true;
+        $this->errorsByField = null;
+        $this->processValidation();
 
         return $this;
     }
 
     /**
-     * Returns whether the form is submitted.
+     * Returns whether data was submitted with submit() or read by validate().
      *
      * @return bool
      */
@@ -200,13 +215,13 @@ trait SymfonyFormCompatibilityTrait
     }
 
     /**
-     * Returns whether the data in the property path of the form was modified.
+     * Elements have no data transformers that can fail, so this is always true.
      *
      * @return bool
      */
     public function isSynchronized()
     {
-        return $this->synchronized;
+        return true;
     }
 
     /**

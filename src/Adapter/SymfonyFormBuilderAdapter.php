@@ -7,10 +7,10 @@ use Nip\Form\Elements\AbstractElement;
 
 /**
  * Class SymfonyFormBuilderAdapter
- * 
+ *
  * Provides a Symfony FormBuilderInterface-compatible adapter for AbstractForm
  * This allows using AbstractForm with Symfony's form builder pattern.
- * 
+ *
  * @package Nip\Form\Adapter
  */
 class SymfonyFormBuilderAdapter
@@ -49,26 +49,6 @@ class SymfonyFormBuilderAdapter
     }
 
     /**
-     * Creates a form builder.
-     *
-     * @param string $name The name of the form or the name of the property
-     * @param string|null $type The type of the form or null if name is a property
-     * @param array $options The options
-     *
-     * @return SymfonyFormBuilderAdapter A form builder
-     */
-    public function create($name, $type = null, array $options = [])
-    {
-        // Create a new builder for a nested form
-        $nestedForm = new \Nip\Form\Form();
-        if (method_exists($this->form, 'add')) {
-            $this->form->add($name, $type, $options);
-        }
-        
-        return new self($nestedForm);
-    }
-
-    /**
      * Returns a child by name.
      *
      * @param string $name The name of the child
@@ -78,11 +58,11 @@ class SymfonyFormBuilderAdapter
     public function get($name)
     {
         $element = $this->form->get($name);
-        
+
         if ($element instanceof AbstractForm) {
             return new self($element);
         }
-        
+
         return $element;
     }
 
