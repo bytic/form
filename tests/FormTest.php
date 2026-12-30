@@ -25,6 +25,7 @@ class FormTest extends AbstractTest
      * @param string $type
      * @param string $class
      */
+    #[\PHPUnit\Framework\Attributes\DataProvider('rendererTypeProvider')]
     public function testSetRendererType($type, $class)
     {
         $this->object->setRendererType($type);
@@ -36,7 +37,7 @@ class FormTest extends AbstractTest
     /**
      * @return array
      */
-    public function rendererTypeProvider()
+    public static function rendererTypeProvider()
     {
         return [
             ['table', Nip_Form_Renderer_Table::class],
