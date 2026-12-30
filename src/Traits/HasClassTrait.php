@@ -34,7 +34,7 @@ trait HasClassTrait
         $removeClasses = func_get_args();
         $removeClasses = array_map('trim', $removeClasses);
         if (is_array($removeClasses)) {
-            $classes = explode(' ', $this->getAttrib('class'));
+            $classes = explode(' ', (string) $this->getAttrib('class'));
             foreach ($removeClasses as $class) {
                 $key = array_search($class, $classes);
                 if ($key !== false) {
@@ -53,6 +53,6 @@ trait HasClassTrait
      */
     public function hasClass($class)
     {
-        return in_array($class, explode(' ', $this->getAttrib('class')));
+        return in_array($class, explode(' ', (string) $this->getAttrib('class')));
     }
 }

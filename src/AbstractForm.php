@@ -22,11 +22,13 @@ abstract class AbstractForm implements FormInterface
     use Traits\HasErrorsTrait;
     use Traits\HasExecutionMethodsTrait;
     use Traits\HasRendererTrait;
+    use Traits\HasRequestTrait;
     use Traits\MagicMethodElementsFormTrait;
     use Traits\MessagesTrait;
     use Traits\NewElementsMethods;
     use Traits\SymfonyFormCompatibilityTrait;
     use Traits\SymfonyFormConfigTrait;
+    use Traits\ValidatesConstraintsTrait;
 
     public const ENCTYPE_URLENCODED = 'application/x-www-form-urlencoded';
     public const ENCTYPE_MULTIPART = 'multipart/form-data';
@@ -154,5 +156,13 @@ abstract class AbstractForm implements FormInterface
         // For backward compatibility, we return the form itself
         // as our rendering system works directly with the form
         return $this;
+    }
+
+    /**
+     * Creates a real Symfony view, for form_row() and the other form functions of Twig and of bytic views.
+     */
+    public function createFormView(): \Symfony\Component\Form\FormView
+    {
+        return Symfony\FormViews::fromByticForm($this);
     }
 }

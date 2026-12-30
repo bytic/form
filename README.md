@@ -18,6 +18,15 @@ Form Component
 composer require bytic/form
 ```
 
+## With Symfony forms
+
+ByTIC and Symfony forms work side by side, and inside each other:
+
+```php
+$form->add('email', EmailType::class, ['constraints' => [new Assert\Email()]]); // Symfony field, ByTIC form
+$builder->add('day', ByticElementType::class, ['element' => 'dateselect']);     // ByTIC element, Symfony form
+```
+
 ## Symfony-style methods
 
 Forms also have the most used methods of Symfony's form API:

@@ -18,8 +18,7 @@
       "legacy",
       "src"
     ],
-    "files": [
-    ]
+    "files": []
   },
   "autoload-dev": {
     "psr-4": {
@@ -38,7 +37,12 @@
     "bytic/orm": "^1.0|^2.0",
     "bytic/money": "^1.0|^2.0",
     "bytic/controllers": "^1.0|^2.0",
-    "bytic/phpqatools": "^1.0"
+    "bytic/phpqatools": "^1.0",
+    "league/plates": "^3.5",
+    "symfony/http-foundation": "^5.4|^6.0|^7.0|^8.0",
+    "symfony/security-csrf": "^5.4|^6.0|^7.0|^8.0",
+    "symfony/validator": "^5.4|^6.0|^7.0|^8.0",
+    "symfony/intl": "^5.4|^6.0|^7.0|^8.0"
   },
   "config": {
     "allow-plugins": {
@@ -49,5 +53,10 @@
     }
   },
   "minimum-stability": "dev",
-  "prefer-stable": true
+  "prefer-stable": true,
+  "suggest": {
+    "symfony/http-foundation": "Lets forms read a request object with handleRequest()",
+    "symfony/security-csrf": "Adds CSRF tokens to Symfony forms",
+    "symfony/validator": "Needed for constraints on the fields of forms"
+  }
 }

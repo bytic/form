@@ -3,6 +3,7 @@
 namespace Nip\Form\Traits;
 
 use Nip\Form\Elements\AbstractElement as ElementAbstract;
+use Nip\Form\Elements\SymfonyElement;
 
 /**
  * Class NewElementsMethods
@@ -89,7 +90,12 @@ trait NewElementsMethods
      */
     public function getNewElement($type)
     {
-        $className = $this->getElementClassName($type);
+        if (SymfonyElement::supports($type)) {
+            return $this->initNewElement(new SymfonyElement($this, $type));
+        }
+        $className = is_string($type) && is_subclass_of($type, ElementAbstract::class)
+            ? $type
+            : $this->getElementClassName($type);
 
         return $this->getNewElementByClass($className);
     }

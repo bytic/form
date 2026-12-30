@@ -1,0 +1,5 @@
+{# Form theme that lets form_row() and the other form functions of Twig print the elements of bytic forms.
+   Use it with a Bootstrap theme, because the elements have Bootstrap classes. #}
+{%- block bytic_element_widget -%}
+    {{- bytic_element.renderElement()|raw -}}
+{%- endblock bytic_element_widget -%}

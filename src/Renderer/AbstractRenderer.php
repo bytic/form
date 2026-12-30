@@ -3,6 +3,7 @@
 namespace Nip\Form\Renderer;
 
 use Nip\Form\Elements\AbstractElement;
+use Nip\Form\Elements\SymfonyElement;
 use Nip\Form\Renderer\Elements\AbstractElementRenderer as AbstractElementRenderer;
 use Nip\Form\Renderer\Traits\ClassesDictionary;
 use Nip\Form\Renderer\Traits\HasButtonRendererTrait;
@@ -207,7 +208,9 @@ abstract class AbstractRenderer
     protected function getNewElementRenderer(AbstractElement $element)
     {
         $type = $element->getType();
-        $name = 'Nip_Form_Renderer_Elements_' . ucfirst($type);
+        $name = $element instanceof SymfonyElement
+            ? \Nip_Form_Renderer_Elements_Symfony::class
+            : 'Nip_Form_Renderer_Elements_' . ucfirst($type);
         /** @var AbstractElementRenderer $renderer */
         $renderer = new $name();
         $renderer->setRenderer($this);

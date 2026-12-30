@@ -153,6 +153,9 @@ abstract class AbstractElementRenderer
                 if (in_array($name, array_keys($overrides))) {
                     $value = $overrides[$name];
                 }
+                if ($name == 'value') {
+                    $value = $this->escapeValue($value);
+                }
                 if ($name == "name" && $this->getElement()->isGroup()) {
                     $value = $value . "[]";
                 }
@@ -161,6 +164,19 @@ abstract class AbstractElementRenderer
         }
 
         return $return;
+    }
+
+    /**
+     * Values that were escaped before they were stored are not escaped again.
+     *
+     * @param mixed $value
+     * @return mixed
+     */
+    protected function escapeValue($value)
+    {
+        return is_string($value)
+            ? htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', $this->getElement()->isPlainText())
+            : $value;
     }
 
     /**

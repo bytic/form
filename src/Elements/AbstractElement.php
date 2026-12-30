@@ -110,6 +110,10 @@ abstract class AbstractElement extends AbstractType implements ElementInterface
      */
     protected function sanitizeDataFromRequest($request)
     {
+        if ($this->isPlainText()) {
+            return is_scalar($request) ? trim((string) $request) : null;
+        }
+
         return clean($request);
     }
 
@@ -126,7 +130,7 @@ abstract class AbstractElement extends AbstractType implements ElementInterface
 
     public function validate()
     {
-        if ($this->isRequired() && !$this->getValue()) {
+        if ($this->isRequired() && $this->isValueMissing()) {
             $message = $this->getForm()->getMessageTemplate('no-' . $this->getName());
             if (!$message) {
                 $translateSlug = 'general.form.errors.required';
@@ -137,6 +141,25 @@ abstract class AbstractElement extends AbstractType implements ElementInterface
             }
             $this->addError($message);
         }
+    }
+
+    protected function isValueMissing(): bool
+    {
+        return !$this->getValue();
+    }
+
+    /**
+     * Whether the text is kept as it was typed and escaped when it is printed, as in Symfony.
+     * Otherwise it is escaped before it is stored. The option "plain_text" of the element or of its form sets it.
+     */
+    public function isPlainText(): bool
+    {
+        // Select elements return their choices from getOptions(), so this reads the property
+        if (isset($this->_options['plain_text'])) {
+            return (bool) $this->_options['plain_text'];
+        }
+
+        return $this->_form !== null && (bool) $this->_form->getOption('plain_text');
     }
 
     /**
