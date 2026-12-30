@@ -24,6 +24,7 @@
   <testsuites>
     <testsuite name="ByTIC Framework Test Suite">
       <directory suffix="Test.php">./tests</directory>
+      <exclude>./tests/AbstractTest.php</exclude>
     </testsuite>
   </testsuites>
   <!-- Filter for coverage reports. -->
