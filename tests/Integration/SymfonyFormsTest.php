@@ -471,7 +471,7 @@ class SymfonyFormsTest extends AbstractTest
 
     public function testRequestOfByticControllersIsAccepted()
     {
-        $request = new class {
+        $request = new class () {
             public function getSymfonyRequest()
             {
                 return \Symfony\Component\HttpFoundation\Request::create('/', 'POST', ['city' => 'Cluj']);
