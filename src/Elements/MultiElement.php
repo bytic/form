@@ -58,7 +58,7 @@ class Nip_Form_Element_MultiElement extends AbstractElement
             foreach ($elements as $key => $element) {
                 $value = isset($request[$key]) ? $request[$key] : null;
                 if ($value !== null) {
-                    $element->setValue($value);
+                    $element->setValue(is_array($value) ? $value : $element->sanitizeDataFromRequest($value));
                 }
             }
         }

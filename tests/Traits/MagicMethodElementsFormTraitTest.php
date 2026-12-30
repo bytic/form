@@ -15,6 +15,7 @@ class MagicMethodElementsFormTraitTest extends AbstractTest
     /**
      * @dataProvider data_magic_methods
      */
+    #[\PHPUnit\Framework\Attributes\DataProvider('data_magic_methods')]
     public function test_magic_methods($element, $class)
     {
         $method = 'add' . $element;
@@ -28,7 +29,7 @@ class MagicMethodElementsFormTraitTest extends AbstractTest
     /**
      * @return \string[][]
      */
-    public function data_magic_methods()
+    public static function data_magic_methods()
     {
         return [
             ['Select', \Nip_Form_Element_Select::class],

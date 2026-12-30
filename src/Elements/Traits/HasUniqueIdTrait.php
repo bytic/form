@@ -56,7 +56,7 @@ trait HasUniqueIdTrait
         $name = $this->getName();
         $registeredNames = (array)$this->getForm()->getCache('elements_names');
         if (in_array($name, $registeredNames)) {
-            $name = uniqid($name);
+            $name = uniqid((string) $name);
         }
         $registeredNames[] = $name;
         $this->getForm()->setCache('elements_names', $registeredNames);

@@ -27,7 +27,7 @@ trait HasExecutionMethodsTrait
     {
         $this->initializeIfNotInitialized();
 
-        $request = $this->getAttrib('method') == 'post' ? $_POST : $_GET;
+        $request = $this->getSubmittedValues();
         if (count($request)) {
             return true;
         }
@@ -56,7 +56,7 @@ trait HasExecutionMethodsTrait
     {
         $this->initializeIfNotInitialized();
 
-        $request = $this->getAttrib('method') == 'post' ? $_POST : $_GET;
+        $request = $this->getSubmittedValues();
         $this->getDataFromRequest($request);
         $this->submitted = true;
         $this->processValidation();
@@ -70,6 +70,7 @@ trait HasExecutionMethodsTrait
         if (is_array($elements)) {
             foreach ($elements as $name => $element) {
                 $element->validate();
+                $this->validateConstraints($element);
             }
         }
     }
