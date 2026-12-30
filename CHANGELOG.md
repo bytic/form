@@ -2,7 +2,13 @@
 All notable changes to this project will be documented in this file, in reverse chronological order by release.
 
 
-## 2.2.0 - Unreleased
+## 2.2.1 - Unreleased
+
+### Fixed
+
+- A PHP deprecation notice when an option is set on an element that was added without options.
+
+## 2.2.0 - 2026-12-30
 
 ### Added
 
