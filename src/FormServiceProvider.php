@@ -57,8 +57,11 @@ class FormServiceProvider extends AbstractServiceProvider implements BootableSer
         $this->getContainer()->share(
             static::FORM_REGISTRY,
             function () {
+                // The container wraps arrays in a collection, Symfony expects an array
+                $extensions = $this->getContainer()->get(static::FORM_EXTENSIONS);
+
                 return new FormRegistry(
-                    $this->getContainer()->get(static::FORM_EXTENSIONS),
+                    is_array($extensions) ? $extensions : iterator_to_array($extensions),
                     new ResolvedFormTypeFactory()
                 );
             }
