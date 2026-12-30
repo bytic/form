@@ -16,9 +16,9 @@ use Symfony\Component\Form\ResolvedFormTypeFactory;
  */
 class FormServiceProvider extends AbstractServiceProvider implements BootableServiceProviderInterface
 {
-    const FORM_REGISTRY = 'form.registry';
-    const FORM_EXTENSIONS = 'form.extensions';
-    const FORM_FACTORY = 'form.factory';
+    public const FORM_REGISTRY = 'form.registry';
+    public const FORM_EXTENSIONS = 'form.extensions';
+    public const FORM_FACTORY = 'form.factory';
 
     /**
      * @inheritdoc
@@ -44,7 +44,7 @@ class FormServiceProvider extends AbstractServiceProvider implements BootableSer
 
     public function boot()
     {
-//        $this->mergeDefaultFilesystem();
+        //        $this->mergeDefaultFilesystem();
     }
 
     /**
