@@ -37,7 +37,7 @@ trait HasElementsTrait
         unset($this->_elements[$name]);
 
         $key = array_search($name, $this->_elementsOrder);
-        if ($key) {
+        if ($key !== false) {
             unset($this->_elementsOrder[$key]);
         }
 

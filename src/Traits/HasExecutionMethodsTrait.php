@@ -58,6 +58,7 @@ trait HasExecutionMethodsTrait
 
         $request = $this->getAttrib('method') == 'post' ? $_POST : $_GET;
         $this->getDataFromRequest($request);
+        $this->submitted = true;
         $this->processValidation();
 
         return $this->isValid();

@@ -12,6 +12,26 @@ Form Component
 [![StyleCI](https://styleci.io/repos/114482771/shield?branch=master)](https://styleci.io/repos/114482771)
 [![Total Downloads](https://img.shields.io/packagist/dt/bytic/form.svg?style=flat-square)](https://packagist.org/packages/bytic/form)
 
+## Installation
+
+```bash
+composer require bytic/form
+```
+
+## Symfony-style methods
+
+Forms also have the most used methods of Symfony's form API:
+
+```php
+$form->add('username', 'input', ['label' => 'Username', 'required' => true]);
+$form->submit($_POST);
+
+if ($form->isSubmitted() && $form->isValid()) {
+    $data = $form->getData();
+}
+```
+
+See [SYMFONY_INTEGRATION.md](SYMFONY_INTEGRATION.md) for what is supported.
 
 # Inspiration
 * https://github.com/symfony/form
