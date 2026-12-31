@@ -34,6 +34,10 @@ trait HasOptionsTrait
     public function setOption($key, $value)
     {
         $key = (string)$key;
+        // Elements that are added without options have false here
+        if ($this->_options === false) {
+            $this->_options = [];
+        }
         $this->_options[$key] = $value;
 
         return $this;
